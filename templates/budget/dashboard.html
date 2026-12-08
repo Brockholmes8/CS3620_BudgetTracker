@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1>Welcome, {{ user.username }}!</h1>
+        <p class="text-secondary mb-0">Financial overview for {{ month }}</p>
+    </div>
+    <a href="{% url 'add_transaction' %}" class="btn btn-primary">
+        + Add Transaction
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card income-card">
+            <div class="card-body">
+                <p>Total Income</p>
+                <h2 class="text-success">${{ income|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card expense-card">
+            <div class="card-body">
+                <p>Total Expenses</p>
+                <h2 class="text-danger">${{ expenses|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card balance-card">
+            <div class="card-body">
+                <p>Remaining Balance</p>
+                <h2>${{ balance|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h4>Spending by Category</h4>
+                {% if labels %}
+                <div style="height: 280px">
+                    <canvas id="spendingChart"></canvas>
+                </div>
+                {% else %}
+                <p class="text-secondary mt-4">No expenses recorded this month.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4>Monthly Budget</h4>
+                {% if budget_limit %}
+                <p>${{ expenses|floatformat:2 }} of ${{ budget_limit|floatformat:2 }} spent</p>
+                <div class="progress mb-2">
+                    <div class="progress-bar {% if percentage >= 100 %}bg-danger{% else %}bg-success{% endif %}"
+                         style="width: {{ bar_width }}%">
+                    </div>
+                </div>
+                <p>{{ percentage }}% of budget used</p>
+                {% else %}
+                <p>No monthly budget set.</p>
+                {% endif %}
+                <a href="{% url 'set_budget' %}" class="btn btn-outline-primary btn-sm">
+                    Set Budget
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h4>Savings Goals</h4>
+                {% for goal in goals %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ goal.name }}</span>
+                        <span>{{ goal.progress }}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success"
+                             style="width: {{ goal.progress }}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No savings goals yet.</p>
+                {% endfor %}
+                <a href="{% url 'savings' %}" class="btn btn-outline-primary btn-sm">
+                    Manage Goals
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between mb-3">
+            <h4>Recent Transactions</h4>
+            <a href="{% url 'transactions' %}">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in recent %}
+                    <tr>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>{{ item.date }}</td>
+                        <td class="{% if item.transaction_type == 'income' %}text-success{% else %}text-danger{% endif %}">
+                            {% if item.transaction_type == 'income' %}+{% else %}-{% endif %}${{ item.amount }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">No transactions yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <form method="post" action="{% url 'sample_data' %}">
+            {% csrf_token %}
+            <button class="btn btn-outline-secondary btn-sm">
+                Load Sample Data
+            </button>
+        </form>
+    </div>
+</div>
+
+{{ labels|json_script:"chart-labels" }}
+{{ values|json_script:"chart-values" }}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const canvas = document.getElementById("spendingChart");
+
+if (canvas && typeof Chart !== "undefined") {
+    new Chart(canvas, {
+        type: "doughnut",
+        data: {
+            labels: JSON.parse(document.getElementById("chart-labels").textContent),
+            datasets: [{
+                data: JSON.parse(document.getElementById("chart-values").textContent),
+                backgroundColor: [
+                    "#2563eb", "#16a34a", "#f59e0b",
+                    "#ef4444", "#8b5cf6", "#06b6d4",
+                    "#ec4899", "#64748b"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "bottom" }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

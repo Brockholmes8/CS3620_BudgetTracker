@@ -1,0 +1,94 @@
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.navbar {
+    background: #0f172a;
+    padding: 15px 0;
+}
+
+h1, h2, h4 {
+    font-weight: 700;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+}
+
+.card-body {
+    padding: 24px;
+}
+
+.stat-card {
+    border-left: 5px solid #2563eb;
+}
+
+.income-card {
+    border-left-color: #16a34a;
+}
+
+.expense-card {
+    border-left-color: #dc2626;
+}
+
+.stat-card p {
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.btn-primary {
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.progress {
+    height: 12px;
+    border-radius: 10px;
+}
+
+.auth-card {
+    max-width: 480px;
+    margin-top: 45px;
+}
+
+.auth-card input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-top: 5px;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.helptext {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.errorlist {
+    color: #dc2626;
+    font-size: 14px;
+}
+
+.table th {
+    color: #64748b;
+}
+
+footer {
+    font-size: 13px;
+}
